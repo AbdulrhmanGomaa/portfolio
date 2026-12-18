@@ -4,44 +4,118 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Motion graphics, video, Blender and Unity work by Abdulrhman Gomaa Hadid.">
+<meta property="og:title" content="Abdulrhman Gomaa Hadid — Portfolio">
+<meta property="og:description" content="Motion graphics, video editing, Blender 3D and Unity games.">
+<meta property="og:image" content="media/island.jpg">
+<meta name="theme-color" content="#0f100e">
 <title>Abdulrhman Gomaa Hadid — Portfolio</title>
+<meta name="claude:search" content="A game-styled portfolio of motion graphics, video editing, Blender 3D and Unity work. Visitors press start, browse project cards, watch videos and image galleries, and earn XP, levels and achievements as they explore. Dark retro arcade look with a lime accent.">
 <link rel="stylesheet" href="style.css">
 <script defer src="portfolio.js"></script>
+<script defer src="game.js"></script>
 </head>
 <body>
-<header class="shell masthead">
-  <a class="wordmark" href="#top">Abdulrhman Gomaa Hadid</a>
-  <nav aria-label="Page"><a href="#work">Work</a><a href="#about">About</a><a href="#about">Contact</a></nav>
+<div class="progress" aria-hidden="true"></div>
+<div id="boot" class="boot" hidden>
+  <div class="boot-box">
+    <p class="boot-logo">AG<span>.</span>EXE</p>
+    <p class="boot-sub">Motion · 3D · Games — Portfolio v2.0</p>
+    <div class="boot-bar"><i></i></div>
+    <button id="start" class="boot-start" type="button">▶ Press start</button>
+    <p class="boot-hint">Explore projects to earn XP and unlock achievements</p>
+  </div>
+</div>
+<div id="hud" class="hud" hidden>
+  <span class="hud-lv">LV <b id="lv">1</b></span>
+  <span class="hud-xp" title="XP"><i id="xpbar"></i></span>
+  <span class="hud-found"><b id="found">0</b>/<span id="total">36</span> found</span>
+  <button id="trophies" type="button" aria-label="Achievements">🏆</button>
+  <button id="sound" type="button" aria-label="Toggle sound" aria-pressed="true">🔊</button>
+</div>
+<div id="toasts" class="toasts" aria-live="polite"></div>
+<dialog id="trophy-room" class="trophy-room" aria-labelledby="trophy-title">
+  <div class="dialog-top"><div><p class="eyebrow">Progress</p><h2 id="trophy-title">Achievements</h2></div><form method="dialog"><button class="close-x" aria-label="Close achievements">×</button></form></div>
+  <ul id="trophy-list"></ul>
+</dialog>
+<a class="skip" href="#work">Skip to work</a>
+<header class="masthead">
+  <div class="shell masthead-inner">
+    <a class="wordmark" href="#top"><span class="mark">AG</span>Abdulrhman Gomaa Hadid</a>
+    <nav aria-label="Page"><a href="#work">Work</a><a href="#services">Services</a><a href="#about">About</a><a class="nav-cta" href="#contact">Contact</a></nav>
+  </div>
 </header>
 <main id="top">
   <section class="shell hero" aria-labelledby="intro">
-    <div class="intro">
-      <p class="eyebrow">Portfolio · Alexandria, Egypt</p>
-      <h1 id="intro">Motion, 3D<br> &amp; games<span>.</span></h1>
-      <p class="lede">I’m Abdulrhman Gomaa Hadid, a computer science student working across video editing, motion graphics, Blender and Unity.</p>
-      <a class="button" href="#work">Explore the work ↓</a>
+    <div class="intro reveal">
+      <p class="status"><span class="dot" aria-hidden="true"></span>Alexandria, Egypt · Available for projects</p>
+      <h1 id="intro"><span class="line"><span>Stories in</span></span><span class="line"><span>motion, 3D</span></span><span class="line"><span>&amp; play<em>.</em></span></span></h1>
+      <p class="lede">I’m <strong>Abdulrhman Gomaa Hadid</strong> — a motion designer, video editor and 3D artist from Alexandria, Egypt, crafting Arabic visual storytelling, product renders and interactive worlds.</p>
+      <div class="actions"><a class="button" href="#work">View selected work</a><a class="button ghost" href="#contact">Get in touch</a></div>
     </div>
-    <button id="feature" class="feature" type="button">
-      <img src="media/island.jpg" alt="A floating island with a mountain, miniature city and trees above the sea" width="960" height="540">
-      <span class="caption"><strong>Floating Island</strong><span>Blender environment ↗</span></span>
+    <button id="feature" class="feature reveal" type="button" aria-label="Open the project playing in the showreel">
+      <video poster="media/jazari.jpg" autoplay muted playsinline preload="metadata" aria-hidden="true"></video>
+      <span class="feature-badge">▶ Showreel</span>
+      <span class="reel-bars" aria-hidden="true"></span>
+      <span class="caption"><strong id="reel-name">Al-Jazari</strong><span id="reel-type">Documentary excerpt ↗</span></span>
     </button>
   </section>
+
+  <section class="shell stats reveal" aria-label="At a glance">
+    <div><strong id="stat-projects">36</strong><span>Projects</span></div>
+    <div><strong>5</strong><span>Disciplines</span></div>
+    <div><strong>4</strong><span>Core tools</span></div>
+    <div><strong>2027</strong><span>CS graduate</span></div>
+  </section>
+
+  <div class="marquee" aria-hidden="true"><div class="marquee-track"><span>Motion graphics</span><span>Video editing</span><span>Blender 3D</span><span>Unity games</span><span>Arabic storytelling</span><span>Product renders</span><span>Kinetic type</span><span>Motion graphics</span><span>Video editing</span><span>Blender 3D</span><span>Unity games</span><span>Arabic storytelling</span><span>Product renders</span><span>Kinetic type</span></div></div>
+
   <section id="work" class="shell work" aria-labelledby="work-title">
-    <div class="work-heading"><h2 id="work-title">Selected work</h2><div id="filters" class="filters" role="group" aria-label="Filter projects"></div></div>
+    <div class="section-head">
+      <div><p class="eyebrow">World 1 · Level select</p><h2 id="work-title">Choose your level</h2></div>
+      <div id="filters" class="filters" role="group" aria-label="Filter projects"></div>
+    </div>
     <p class="sr-only" id="results" aria-live="polite"></p>
     <div id="projects" class="projects"></div>
     <noscript>Enable JavaScript to browse the projects and play the videos.</noscript>
   </section>
+
+  <section id="services" class="shell services" aria-labelledby="services-title">
+    <div class="section-head"><div><p class="eyebrow">World 2 · Skill tree</p><h2 id="services-title">Unlocked skills</h2></div></div>
+    <div class="service-grid">
+      <article class="service reveal"><span class="num">01</span><h3>Motion graphics</h3><p>Illustrated storytelling, kinetic Arabic &amp; English typography and animated explainers.</p><p class="tools">After Effects</p></article>
+      <article class="service reveal"><span class="num">02</span><h3>Video editing</h3><p>Short-form reels, documentaries, promos and social campaigns cut for vertical and wide.</p><p class="tools">Premiere Pro</p></article>
+      <article class="service reveal"><span class="num">03</span><h3>3D &amp; product</h3><p>Stylized environments, product visualization and lighting studies.</p><p class="tools">Blender</p></article>
+      <article class="service reveal"><span class="num">04</span><h3>Games &amp; interactive</h3><p>Narrative prototypes, third-person controllers and playable arcade mechanics.</p><p class="tools">Unity</p></article>
+    </div>
+  </section>
+
   <section id="about" class="shell about" aria-labelledby="about-title">
-    <h2 id="about-title">About</h2>
-    <div><p>I study computer science on the multimedia track and expect to graduate in 2027. My work spans Arabic visual storytelling, short-form editing, 3D environments and interactive prototypes.</p>
-    <p class="tools">After Effects · Premiere Pro · Blender · Unity</p>
-    <a class="contact" href="https://github.com/AbdulrhmanGomaa">GitHub profile ↗</a></div>
+    <div><p class="eyebrow">World 3 · Player profile</p><h2 id="about-title">About me</h2></div>
+    <div class="about-copy reveal">
+      <p class="big">I study computer science on the multimedia track and expect to graduate in 2027.</p>
+      <p>My work spans Arabic visual storytelling, short-form editing, 3D environments and interactive prototypes — combining a technical background with a storyteller’s eye for pacing, light and type.</p>
+      <ul class="chips" aria-label="Tools"><li>After Effects</li><li>Premiere Pro</li><li>Blender</li><li>Unity</li><li>AI video tools</li></ul>
+    </div>
+  </section>
+
+  <section id="contact" class="shell contact-band reveal" aria-labelledby="contact-title">
+    <p class="eyebrow">Final level · Boss fight</p>
+    <h2 id="contact-title">Have a story to tell?<br><span>Let’s make it move.</span></h2>
+    <a class="button big-btn" href="https://github.com/AbdulrhmanGomaa">GitHub profile ↗</a>
   </section>
 </main>
-<footer class="shell">Abdulrhman Gomaa Hadid</footer>
+<footer class="shell footer"><p class="giant" aria-hidden="true">Abdulrhman<br>Gomaa Hadid<em>.</em></p><span>© 2026 Abdulrhman Gomaa Hadid</span><a href="#top">Back to top ↑</a></footer>
+
 <dialog id="viewer" aria-labelledby="project-title">
-  <div class="dialog-top"><h2 id="project-title"></h2><form method="dialog"><button aria-label="Close project">×</button></form></div>
+  <div class="dialog-top">
+    <div><p id="project-type" class="eyebrow"></p><h2 id="project-title"></h2></div>
+    <div class="dialog-nav">
+      <button id="prev" type="button" aria-label="Previous project">←</button>
+      <span id="counter"></span>
+      <button id="next" type="button" aria-label="Next project">→</button>
+      <form method="dialog"><button aria-label="Close project">×</button></form>
+    </div>
+  </div>
   <p id="project-description"></p><div id="project-media"></div>
 </dialog>
 </body>

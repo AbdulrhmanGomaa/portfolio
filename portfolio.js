@@ -1,4 +1,7 @@
 const projects = [
+  {id:"talut-final", name:"Talut — Final Animation", group:"Motion & Video", type:"Animated historical short", copy:"A vertical animated storytelling piece about Talut, with illustrated scenes and timed captions.", videos:["talut-final"]},
+  {id:"people-sabbath-short", name:"People of the Sabbath — Short", group:"Motion & Video", type:"Animated story short", copy:"A vertical animated story about the People of the Sabbath, presented with illustrated scenes and captions.", videos:["people-sabbath-short"]},
+  {id:"v-video", name:"V Video — Storytelling Short", group:"Motion & Video", type:"Short-form animation", copy:"A vertical storytelling edit built from illustrated scenes and timed captions.", videos:["v-video"]},
   {id:"jazari", name:"Al-Jazari", group:"Motion & Video", type:"Documentary excerpt", copy:"An Arabic documentary on the engineer Al-Jazari, with English subtitles, illustrated machinery and motion typography.", videos:["jazari"]},
   {id:"clock", name:"The Elephant Clock", group:"Motion & Video", type:"Historical motion short", copy:"An Arabic visual explanation of Al-Jazari’s elephant clock, using close-ups of the mechanism and short captions.", videos:["clock"]},
   {id:"kaab", name:"The Story of Ka’b", group:"AI Content", type:"AI-assisted historical short", copy:"Two cuts of an Arabic historical story. The second version uses Google Flow footage and kinetic captions.", videos:["kaab","kaab-flow"]},
@@ -34,10 +37,13 @@ const projects = [
   {id:"black-bird", name:"Black Bird", group:"Visual Design", type:"Poster concept", copy:"A key-art study with layered silhouettes, forest imagery and a reflected title.", images:["black-bird"]},
 ];
 
+document.documentElement.classList.add("js");
 const filters = document.querySelector("#filters");
 const grid = document.querySelector("#projects");
 const viewer = document.querySelector("#viewer");
 const media = document.querySelector("#project-media");
+let current = projects; // the list prev/next walks through
+let index = 0;
 
 function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -46,9 +52,13 @@ function element(tag, text, className) {
   return node;
 }
 
-function openProject(project) {
+function openProject(project, list = current) {
+  current = list;
+  index = Math.max(0, list.indexOf(project));
+  document.querySelector("#project-type").textContent = `${project.group} · ${project.type}`;
   document.querySelector("#project-title").textContent = project.name;
   document.querySelector("#project-description").textContent = project.copy;
+  document.querySelector("#counter").textContent = `${index + 1} / ${list.length}`;
   media.replaceChildren();
   for (const id of project.videos ?? []) {
     const video = element("video");
@@ -65,34 +75,74 @@ function openProject(project) {
     });
     media.append(video);
   }
-  for (const [index, id] of (project.images ?? []).entries()) {
+  for (const [i, id] of (project.images ?? []).entries()) {
     const image = element("img");
     image.src = `media/${id}.jpg`;
-    image.alt = `${project.name} — image ${index + 1}`;
+    image.alt = `${project.name} — image ${i + 1}`;
+    image.loading = "lazy";
     media.append(image);
   }
-  viewer.showModal();
+  viewer.scrollTop = 0;
+  if (!viewer.open) viewer.showModal();
+  document.dispatchEvent(new CustomEvent("project:open", {detail: project}));
+}
+
+function step(delta) {
+  openProject(current[(index + delta + current.length) % current.length]);
+}
+
+function badge(project) {
+  const v = project.videos?.length ?? 0, i = project.images?.length ?? 0;
+  const parts = [];
+  if (v) parts.push(v > 1 ? `▶ ${v} videos` : "▶ Video");
+  if (i) parts.push(i > 1 ? `${i} images` : "Image");
+  return parts.join(" · ");
+}
+
+const wide = new Set(["jazari", "game", "island", "words"]); // landscape hero pieces shown double width
+
+function card(project, selection) {
+  const node = element("button", "", wide.has(project.id) ? "card wide" : "card");
+  node.type = "button";
+  node.dataset.id = project.id;
+  const thumb = element("span", "", "thumb");
+  const image = element("img");
+  image.src = `media/${project.id}.jpg`;
+  image.alt = "";
+  image.loading = "lazy";
+  thumb.append(image, element("span", badge(project), "badge"));
+  const preview = project.videos?.[0];
+  if (preview && matchMedia("(hover: hover)").matches) {
+    let video;
+    node.addEventListener("mouseenter", () => {
+      // created on first hover so the grid doesn't load 30 videos up front
+      video ??= Object.assign(element("video"), {src: `media/${preview}.mp4`, muted: true, loop: true, playsInline: true});
+      if (!video.isConnected) thumb.append(video);
+      video.play().then(() => node.classList.add("playing")).catch(() => {});
+    });
+    node.addEventListener("mouseleave", () => { node.classList.remove("playing"); video?.pause(); });
+  }
+  const copy = element("span", "", "card-copy");
+  const text = element("span");
+  text.append(element("span", project.type, "tag"), element("strong", project.name));
+  copy.append(text, element("span", "↗", "arrow"));
+  node.append(thumb, copy);
+  node.addEventListener("click", () => openProject(project, selection));
+  return node;
 }
 
 function showProjects(group) {
   const selection = group === "All" ? projects : projects.filter(project => project.group === group);
   for (const button of filters.querySelectorAll("button")) {
-    button.setAttribute("aria-pressed", String(button.textContent === group));
+    button.setAttribute("aria-pressed", String(button.dataset.group === group));
   }
-  grid.replaceChildren(...selection.map(project => {
-    const card = element("button", "", "card");
-    card.type = "button";
-    const image = element("img");
-    image.src = `media/${project.id}.jpg`;
-    image.alt = "";
-    image.loading = "lazy";
-    const copy = element("span", "", "card-copy");
-    copy.append(element("span", project.type, "tag"), element("strong", project.name));
-    card.append(image, copy);
-    card.addEventListener("click", () => openProject(project));
-    return card;
+  grid.replaceChildren(...selection.map((project, i) => {
+    const node = card(project, selection);
+    node.style.animationDelay = `${Math.min(i, 9) * 40}ms`;
+    return node;
   }));
   document.querySelector("#results").textContent = `${selection.length} projects shown`;
+  document.dispatchEvent(new CustomEvent("projects:render", {detail: group}));
 }
 
 const groups = new Map([
@@ -104,15 +154,68 @@ const track = new URLSearchParams(location.search).get("track");
 for (const [key, group] of groups) {
   const button = element("button", group);
   button.type = "button";
+  button.dataset.group = group;
+  const count = group === "All" ? projects.length : projects.filter(p => p.group === group).length;
+  button.append(element("sup", String(count)));
   button.addEventListener("click", () => {
     const url = new URL(location.href);
     if (key === "all") url.searchParams.delete("track");
     else url.searchParams.set("track", key);
-    if (location.protocol !== "file:") history.replaceState(null, "", url);
+    try { if (location.protocol !== "file:") history.replaceState(null, "", url); } catch {}
     showProjects(group);
   });
   filters.append(button);
 }
-document.querySelector("#feature").addEventListener("click", () => openProject(projects.find(project => project.id === "island")));
+
+document.querySelector("#stat-projects").textContent = projects.length;
+// hero showreel: cycles landscape clips, clicking opens whichever is playing
+const reel = [["jazari","jazari"],["words","words"],["khalid","khalid-short"],["edit2","edit2"]];
+const feature = document.querySelector("#feature");
+const reelVideo = feature.querySelector("video");
+const bars = feature.querySelector(".reel-bars");
+const REEL_SECONDS = 7;
+let reelIndex = 0;
+bars.append(...reel.map(() => element("i")));
+function reelProject() { return projects.find(p => p.id === reel[reelIndex][1]); }
+function showReel(i) {
+  reelIndex = i % reel.length;
+  const [clip] = reel[reelIndex], project = reelProject();
+  feature.classList.add("swap");
+  setTimeout(() => {
+    reelVideo.src = `media/${clip}.mp4`;
+    reelVideo.poster = `media/${clip}.jpg`;
+    reelVideo.play().catch(() => {});
+    document.querySelector("#reel-name").textContent = project.name;
+    document.querySelector("#reel-type").textContent = `${project.type} ↗`;
+    feature.classList.remove("swap");
+  }, i ? 400 : 0);
+}
+reelVideo.loop = false;
+reelVideo.addEventListener("timeupdate", () => {
+  const t = Math.min(reelVideo.currentTime / REEL_SECONDS, 1);
+  [...bars.children].forEach((bar, i) => bar.style.setProperty("--t", i < reelIndex ? 1 : i === reelIndex ? t : 0));
+  if (t >= 1 && !feature.classList.contains("swap")) showReel(reelIndex + 1);
+});
+reelVideo.addEventListener("ended", () => showReel(reelIndex + 1));
+feature.addEventListener("click", () => openProject(reelProject(), projects));
+showReel(0);
+
+addEventListener("scroll", () => {
+  const max = document.documentElement.scrollHeight - innerHeight;
+  document.documentElement.style.setProperty("--p", max > 0 ? scrollY / max : 0);
+}, {passive: true});
+document.querySelector("#prev").addEventListener("click", () => step(-1));
+document.querySelector("#next").addEventListener("click", () => step(1));
+viewer.addEventListener("keydown", event => {
+  if (event.target.closest("video")) return;
+  if (event.key === "ArrowLeft") step(-1);
+  if (event.key === "ArrowRight") step(1);
+});
 viewer.addEventListener("close", () => media.replaceChildren());
+
+const observer = new IntersectionObserver(entries => {
+  for (const entry of entries) if (entry.isIntersecting) { entry.target.classList.add("in"); observer.unobserve(entry.target); }
+}, {threshold: .12});
+document.querySelectorAll(".reveal").forEach(node => observer.observe(node));
+
 showProjects(groups.get(track) ?? "All");
