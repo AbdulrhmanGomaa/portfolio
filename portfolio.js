@@ -1,4 +1,5 @@
 const projects = [
+  {id:"french-short", name:"French Short — Le verbe faire", group:"Motion & Video", type:"Educational reel · 1:28", copy:"One verb, ten everyday expressions. I cut this vertical lesson in Premiere Pro and animated the French phrases and Arabic meanings in After Effects. Timed highlights and picture inserts help viewers follow each example.", videos:["french-short"]},
   {id:"talut-final", name:"Talut — Final Animation", group:"Motion & Video", type:"Animated historical short", copy:"A vertical animated storytelling piece about Talut, with illustrated scenes and timed captions.", videos:["talut-final"]},
   {id:"people-sabbath-short", name:"People of the Sabbath — Short", group:"Motion & Video", type:"Animated story short", copy:"A vertical animated story about the People of the Sabbath, presented with illustrated scenes and captions.", videos:["people-sabbath-short"]},
   {id:"v-video", name:"V Video — Storytelling Short", group:"Motion & Video", type:"Short-form animation", copy:"A vertical storytelling edit built from illustrated scenes and timed captions.", videos:["v-video"]},
