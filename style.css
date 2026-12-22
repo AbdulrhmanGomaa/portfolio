@@ -224,3 +224,6 @@ h1 em{font-style:normal;color:var(--accent)}
 @media(max-width:620px){.hud{left:8px;right:8px;bottom:8px;justify-content:space-between}.hud-xp{flex:1;width:auto}.toasts{top:70px;left:8px;right:8px}.toast{min-width:0;max-width:none;width:100%}}
 @media(prefers-reduced-motion:reduce){.boot-start{opacity:1}.boot-bar i{width:100%}}
 .footer{padding-bottom:90px}
+
+[hidden]{display:none!important}
+.boot.gone{pointer-events:none}
